@@ -1244,9 +1244,415 @@ const testingStandards = {
 
 ---
 
-## 10. Migration and Rollback Strategy
+## 10. Development Workflow and Story Management
 
-### 10.1 Database Migration Strategy
+### 10.1 Pre-Development Story Setup
+
+#### 10.1.1 Branch Management Protocol
+
+Before starting development on any new story, developers must follow this standardized workflow:
+
+```bash
+# 1. Ensure main branch is up to date
+git checkout main
+git pull origin main
+
+# 2. Create new feature branch with standardized naming
+git checkout -b feature/E001-S001-basic-task-creation
+# Format: feature/{EPIC-ID}-{STORY-ID}-{story-description-kebab-case}
+
+# 3. Verify branch creation and push to remote
+git push -u origin feature/E001-S001-basic-task-creation
+```
+
+#### 10.1.2 Story Branch Naming Convention
+
+The branch naming follows a strict pattern to ensure traceability:
+
+- **Format:** `feature/{EPIC-ID}-{STORY-ID}-{description}`
+- **Examples:**
+  - `feature/E001-S001-basic-task-creation`
+  - `feature/E002-S002-visual-status-indicators`
+  - `feature/E003-S001-drag-drop-reordering`
+  - `feature/E004-S001-fireworks-animation-system`
+  - `feature/E005-S001-automatic-overdue-detection`
+
+#### 10.1.3 Pre-Development Checklist
+
+Before starting development, ensure:
+
+- [ ] Main branch is up to date with latest changes
+- [ ] New feature branch created with correct naming convention
+- [ ] Story requirements and acceptance criteria reviewed
+- [ ] Dependencies and technical requirements understood
+- [ ] Development environment properly configured
+- [ ] Related stories or dependencies identified
+
+### 10.2 Post-Development Story Completion
+
+#### 10.2.1 Pull Request Creation Protocol
+
+Upon completion of story development, create a Pull Request following these guidelines:
+
+```bash
+# 1. Ensure all changes are committed and pushed
+git add .
+git commit -m "feat: implement basic task creation functionality
+
+- Add task creation form with validation
+- Implement task storage in database
+- Add visual confirmation feedback
+- Include unit tests for core functionality
+
+Closes #E001-S001"
+
+git push origin feature/E001-S001-basic-task-creation
+
+# 2. Create Pull Request via GitHub CLI (recommended)
+gh pr create --title "feat: Basic Task Creation (E001-S001)" \
+  --body "## Description
+Implements basic task creation functionality as specified in story E001-S001.
+
+## Changes
+- Added task creation form with real-time validation
+- Implemented database storage with Prisma
+- Added visual confirmation with success animation
+- Included comprehensive unit tests
+
+## Testing
+- [x] Unit tests pass
+- [x] Integration tests pass
+- [x] Manual testing completed
+- [x] Cross-browser testing completed
+
+## Screenshots
+[Include relevant screenshots]
+
+## Related
+- Epic: E001 - Rapid Task Creation
+- Story: E001-S001 - Basic Task Creation
+- Closes #E001-S001" \
+  --reviewer @copilot \
+  --assignee @self
+```
+
+#### 10.2.2 Pull Request Best Practices
+
+##### 10.2.2.1 PR Size Guidelines
+
+**Target Size:** Maximum 400 lines of changes (additions + deletions)
+
+```typescript
+// Example of well-sized PR
+// ✅ Good: Focused, single responsibility
+interface TaskCreationPR {
+  changes: {
+    additions: 150,
+    deletions: 50,
+    total: 200 // Well within 400 line limit
+  },
+  scope: "Single story implementation",
+  reviewTime: "< 2 hours"
+}
+
+// ❌ Avoid: Large, multi-story PR
+interface LargePR {
+  changes: {
+    additions: 800,
+    deletions: 200,
+    total: 1000 // Exceeds recommended limit
+  },
+  scope: "Multiple stories and refactoring",
+  reviewTime: "> 1 day"
+}
+```
+
+##### 10.2.2.2 PR Description Template
+
+```markdown
+## 📋 Story Information
+- **Epic:** E001 - Rapid Task Creation
+- **Story:** E001-S001 - Basic Task Creation
+- **Story Points:** 3
+- **Assignee:** [Developer Name]
+
+## 🎯 What Changed
+Brief description of the changes made to implement the story.
+
+## 🔧 Technical Details
+- **Files Modified:** List of key files changed
+- **Dependencies:** Any new dependencies added
+- **Database Changes:** Schema modifications if any
+- **API Changes:** New endpoints or modifications
+
+## ✅ Acceptance Criteria Met
+- [ ] Criterion 1: User can create a task by typing description
+- [ ] Criterion 2: Form validates input before submission
+- [ ] Criterion 3: Success feedback is provided after creation
+- [ ] Criterion 4: Task appears in list immediately
+
+## 🧪 Testing
+- [ ] Unit tests written and passing
+- [ ] Integration tests written and passing
+- [ ] Manual testing completed
+- [ ] Cross-browser testing (Chrome, Firefox, Safari)
+- [ ] Mobile responsiveness verified
+
+## 📸 Screenshots/Demo
+[Include screenshots or GIF demonstrating the functionality]
+
+## 🔗 Related
+- Closes #[story-number]
+- Related to #[related-issue]
+- Depends on #[dependency-issue]
+
+## 📝 Notes
+Any additional context, assumptions, or decisions made during development.
+```
+
+##### 10.2.2.3 Review Process
+
+**Required Reviewers:**
+- **@copilot** (always required)
+- **Tech Lead** (for architectural changes)
+- **Product Owner** (for UI/UX changes)
+
+**Review Timeline:**
+- **Target Review Time:** < 24 hours
+- **Maximum Review Time:** 48 hours
+- **Escalation:** If no review within 24h, ping reviewers
+
+**Review Checklist:**
+```markdown
+## Code Review Checklist
+
+### Functionality
+- [ ] Code implements story requirements correctly
+- [ ] All acceptance criteria are met
+- [ ] Edge cases are handled appropriately
+- [ ] Error handling is comprehensive
+
+### Code Quality
+- [ ] Code follows project conventions
+- [ ] Functions are focused and single-purpose
+- [ ] Variable and function names are descriptive
+- [ ] Comments explain complex logic
+
+### Testing
+- [ ] Unit tests cover new functionality
+- [ ] Integration tests verify API behavior
+- [ ] Test coverage meets project standards
+- [ ] Tests are maintainable and clear
+
+### Security
+- [ ] Input validation is implemented
+- [ ] No sensitive data exposed
+- [ ] Authentication/authorization checks in place
+- [ ] SQL injection prevention verified
+
+### Performance
+- [ ] No obvious performance bottlenecks
+- [ ] Database queries are optimized
+- [ ] Frontend components are efficient
+- [ ] Caching strategy is appropriate
+```
+
+#### 10.2.3 PR Metrics and Monitoring
+
+##### 10.2.3.1 Key Metrics to Track
+
+```typescript
+interface PRMetrics {
+  // Size metrics
+  size: {
+    linesChanged: number; // Target: < 400
+    filesChanged: number; // Target: < 20
+    complexity: 'low' | 'medium' | 'high';
+  };
+  
+  // Time metrics
+  timing: {
+    developmentTime: number; // Hours spent
+    reviewTime: number; // Hours to first review
+    totalTime: number; // Hours to merge
+  };
+  
+  // Quality metrics
+  quality: {
+    testCoverage: number; // Percentage
+    lintingErrors: number; // Should be 0
+    securityIssues: number; // Should be 0
+    bugsFound: number; // Post-merge bugs
+  };
+  
+  // Collaboration metrics
+  collaboration: {
+    reviewComments: number; // Should be > 0
+    iterations: number; // Number of review cycles
+    approvers: string[]; // List of approvers
+  };
+}
+```
+
+##### 10.2.3.2 Automated Quality Gates
+
+```yaml
+# GitHub Actions workflow for PR validation
+name: PR Quality Gates
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR Size
+        run: |
+          CHANGES=$(git diff --numstat HEAD~1 | awk '{sum+=$1+$2} END {print sum}')
+          if [ $CHANGES -gt 400 ]; then
+            echo "❌ PR too large: $CHANGES lines (max: 400)"
+            exit 1
+          else
+            echo "✅ PR size acceptable: $CHANGES lines"
+          fi
+      
+      - name: Run Tests
+        run: |
+          npm test -- --coverage
+          npm run test:e2e
+      
+      - name: Security Scan
+        run: |
+          npm audit
+          npm run security:scan
+      
+      - name: Code Quality
+        run: |
+          npm run lint
+          npm run type-check
+          npm run format:check
+```
+
+#### 10.2.4 Post-Merge Activities
+
+##### 10.2.4.1 Immediate Post-Merge
+
+```bash
+# 1. Clean up feature branch
+git checkout main
+git pull origin main
+git branch -d feature/E001-S001-basic-task-creation
+git push origin --delete feature/E001-S001-basic-task-creation
+
+# 2. Update story status in project management tool
+# Mark story as completed and move to "Done" column
+
+# 3. Deploy to staging (if not automated)
+# Verify functionality in staging environment
+```
+
+##### 10.2.4.2 Monitoring and Validation
+
+```typescript
+// Post-merge monitoring checklist
+interface PostMergeValidation {
+  // Immediate validation (within 1 hour)
+  immediate: {
+    stagingDeployment: boolean;
+    smokeTestsPass: boolean;
+    noErrorsInLogs: boolean;
+    performanceBaseline: boolean;
+  };
+  
+  // Short-term monitoring (within 24 hours)
+  shortTerm: {
+    userFeedback: 'positive' | 'neutral' | 'negative';
+    errorRate: number; // Should be < 1%
+    performanceImpact: 'improved' | 'neutral' | 'degraded';
+    featureAdoption: number; // Usage metrics
+  };
+  
+  // Long-term monitoring (within 1 week)
+  longTerm: {
+    bugReports: number; // Should be 0
+    performanceRegression: boolean;
+    userSatisfaction: number; // 1-5 scale
+    businessImpact: 'positive' | 'neutral' | 'negative';
+  };
+}
+```
+
+### 10.3 Story Development Lifecycle
+
+#### 10.3.1 Complete Development Flow
+
+```mermaid
+graph TD
+    A[Story Assigned] --> B[Pre-Development Setup]
+    B --> C[Create Feature Branch]
+    C --> D[Development Work]
+    D --> E[Local Testing]
+    E --> F[Commit & Push]
+    F --> G[Create Pull Request]
+    G --> H[Code Review]
+    H --> I{Review Approved?}
+    I -->|No| J[Address Feedback]
+    J --> H
+    I -->|Yes| K[Merge to Main]
+    K --> L[Deploy to Staging]
+    L --> M[Post-Merge Validation]
+    M --> N[Clean Up Branch]
+    N --> O[Story Complete]
+    
+    style A fill:#e1f5fe
+    style O fill:#c8e6c9
+    style I fill:#fff3e0
+```
+
+#### 10.3.2 Quality Assurance Integration
+
+```typescript
+// Quality gates throughout development process
+interface QualityGates {
+  development: {
+    // During development
+    localTesting: boolean;
+    unitTests: boolean;
+    linting: boolean;
+    typeChecking: boolean;
+  };
+  
+  preCommit: {
+    // Before committing
+    preCommitHooks: boolean;
+    stagedFilesValidation: boolean;
+    commitMessageFormat: boolean;
+  };
+  
+  prePush: {
+    // Before pushing
+    fullTestSuite: boolean;
+    buildVerification: boolean;
+    securityScan: boolean;
+  };
+  
+  preMerge: {
+    // Before merging
+    ciPipeline: boolean;
+    codeReview: boolean;
+    securityReview: boolean;
+    performanceCheck: boolean;
+  };
+}
+```
+
+---
+
+## 11. Migration and Rollback Strategy
+
+### 11.1 Database Migration Strategy
 
 ```typescript
 // Database migration best practices
@@ -1279,7 +1685,7 @@ class MigrationStrategy {
 }
 ```
 
-### 10.2 Rollback Procedures
+### 11.2 Rollback Procedures
 
 ```bash
 #!/bin/bash
@@ -1298,9 +1704,9 @@ railway rollback --service=backend-production --to-deployment=$PREVIOUS_DEPLOYME
 
 ---
 
-## 11. Conclusion and Next Steps
+## 12. Conclusion and Next Steps
 
-### 11.1 Architecture Summary
+### 12.1 Architecture Summary
 
 This architecture provides a solid foundation for the Simple Todo-List App that:
 
@@ -1310,7 +1716,7 @@ This architecture provides a solid foundation for the Simple Todo-List App that:
 - **Provides security** with industry-standard authentication and data protection
 - **Enables rapid development** with modern tooling and clear separation of concerns
 
-### 11.2 Implementation Phases
+### 12.2 Implementation Phases
 
 #### Phase 1: Foundation (Weeks 1-4)
 - Set up development environment and CI/CD pipeline
@@ -1330,7 +1736,7 @@ This architecture provides a solid foundation for the Simple Todo-List App that:
 - Production deployment and monitoring setup
 - Documentation and team handoff
 
-### 11.3 Success Criteria
+### 12.3 Success Criteria
 
 - **Performance:** All Core Web Vitals targets met (LCP < 2.5s, FID < 100ms, CLS < 0.1)
 - **Scalability:** System handles 1,000 concurrent users with < 500ms response times
